@@ -49,12 +49,21 @@ class GameController:
             self.quit()
 
     def update(self) -> None:
+        """Met à jour les deux joueurs."""
+
         if self.model.state != GameState.RACING:
             return
 
-        p1_input = self.input_handler.get_inputs()
-        car = self.model.car
-        self.apply_input(car, p1_input)
+        # Récupère les commandes des deux joueurs
+        inputs = self.input_handler.get_inputs()
+
+        # Joueur 1
+        self.apply_input(self.model.cars[0], inputs[0])
+
+        # Joueur 2
+        self.apply_input(self.model.cars[1], inputs[1])
+
+        # Met à jour la physique des deux voitures
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:

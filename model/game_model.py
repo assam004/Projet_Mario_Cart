@@ -50,18 +50,24 @@ class GameModel:
         self.spawn_car()
 
     def spawn_car(self) -> None:
-        self.car = Car(7, 1)
+        self.cars = [
+         Car(5, 1),  # Joueur 1
+          Car(9, 1)   # Joueur 2
+                    ]
 
     def update(self) -> None:
-         """Met à jour la voiture selon le terrain."""
+        """Met à jour les deux voitures selon leur terrain."""
 
-         if self.state != GameState.RACING or self.circuit is None:
+        if self.state != GameState.RACING or self.circuit is None:
             return
 
-          # Récupère le terrain sous la voiture
-         terrain = self.circuit.get_terrain_at_pixel(
-            self.car.x, self.car.y
-          )
+        # Parcourt les deux voitures
+        for car in self.cars:
 
-        # Transmet le terrain à la voiture
-         self.car.update_position(terrain)
+            # Récupère le terrain sous chaque voiture
+            terrain = self.circuit.get_terrain_at_pixel(
+                car.x, car.y
+            )
+
+            # Met à jour la physique de chaque voiture
+            car.update_position(terrain)

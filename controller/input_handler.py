@@ -9,17 +9,30 @@ MAPPING = {
 }
 
 
+import pygame
+
+
 class InputHandler:
 
-    def __init__(self):
-        self.mapping = MAPPING
+    def get_inputs(self) -> list[dict]:
+        """Récupère les commandes des deux joueurs."""
 
-    def get_inputs(self) -> dict:
         keys = pygame.key.get_pressed()
-        p = {action: False for action in self.mapping.values()}
 
-        for key, action in self.mapping.items():
-            if keys[key]:
-                p[action] = True
+        # Commandes du joueur 1
+        p1 = {
+            "accelerate": keys[pygame.K_z],
+            "brake": keys[pygame.K_s],
+            "left": keys[pygame.K_q],
+            "right": keys[pygame.K_d]
+        }
 
-        return p
+        # Commandes du joueur 2
+        p2 = {
+            "accelerate": keys[pygame.K_UP],
+            "brake": keys[pygame.K_DOWN],
+            "left": keys[pygame.K_LEFT],
+            "right": keys[pygame.K_RIGHT]
+        }
+
+        return [p1, p2]
