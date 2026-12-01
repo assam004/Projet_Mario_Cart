@@ -20,6 +20,7 @@ class GameController:
         self.running = True
         self.selected_circuit = 1
         self.race_start_time = 0
+        self.pause_start_time = 0
 
     def run(self) -> None:
         while self.running:
@@ -43,6 +44,7 @@ class GameController:
         if state == GameState.MENU:
             self.handle_menu_key(key)
         elif state == GameState.RACING and key == pygame.K_ESCAPE:
+            self.pause_start_time = pygame.time.get_ticks()
             self.model.state = GameState.PAUSED
         elif state == GameState.PAUSED:
             self.handle_pause_key(key)
@@ -69,6 +71,8 @@ class GameController:
 
     def handle_pause_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
+            pause_duration = pygame.time.get_ticks() - self.pause_start_time
+            self.race_start_time += pause_duration
             self.model.state = GameState.RACING
         elif key == pygame.K_r:
             self.model.load_circuit(self.selected_circuit)
@@ -89,6 +93,7 @@ class GameController:
         elapsed_time = pygame.time.get_ticks() - self.race_start_time
         if elapsed_time < 3000:
             return
+        self.model.race_time = elapsed_time - 3000
 
         # Récupère les commandes des deux joueurs
         inputs = self.input_handler.get_inputs()

@@ -12,6 +12,7 @@ class GameModel:
         self.cars: list[Car] = []
         self.total_laps = 10
         self.winner = None
+        self.race_time = 0
 
 
     def load_circuit(self, circuit_id: int = 1) -> None:
@@ -71,6 +72,7 @@ class GameModel:
     def spawn_car(self) -> None:
         """Place les deux voitures au debut."""
 
+        self.race_time = 0
         self.winner = None
         self.cars = [
             Car(7, 2),  #player 1

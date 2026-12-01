@@ -23,6 +23,7 @@ class GameView:
         elif model.state == GameState.RACING:
             self._draw_racing(model)
             self._draw_laps(model)
+            self._draw_race_time(model)
             if countdown_text:
                 text = self.countdown_font.render(countdown_text, True, COLOR_ACCENT)
                 center = self.screen.get_rect().center
@@ -96,6 +97,16 @@ class GameView:
             color = COLOR_ACCENT if i == 0 else COLOR_TEXT
             text = self.font.render(label, True, color)
             self.screen.blit(text, text.get_rect(center=rect.center))
+
+    def _draw_race_time(self, model: GameModel) -> None:
+        minutes = model.race_time // 60000
+        seconds = (model.race_time // 1000) % 60
+        hundredths = (model.race_time % 1000) // 10
+
+        label = f"Chrono {minutes:02d}:{seconds:02d}.{hundredths:02d}"
+        text = self.font.render(label, True, COLOR_TEXT)
+        position = text.get_rect(midtop=(self.screen.get_width() // 2, 16))
+        self.screen.blit(text, position)
 
     def _draw_laps(self, model: GameModel) -> None:
         for player, car in enumerate(model.cars, start=1):
