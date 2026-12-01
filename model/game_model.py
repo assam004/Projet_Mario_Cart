@@ -89,6 +89,11 @@ class GameModel:
             terrain = self.circuit.get_terrain_at_pixel(
                 car.x, car.y
             )
+            #recup le bloc sous la voiture
+            block = self.circuit.get_block_at_pixel(car.x, car.y)
 
+            # Applique le boost
+            if isinstance(block, BoostBlock):
+                car.speed = max(car.speed, 8.0)
             # Met à jour la physique de chaque voiture
             car.update_position(terrain)

@@ -69,3 +69,11 @@ class Circuit:
         if tile is not None:
             tile.block = block
             tile.sprite = None
+
+    def get_block_at_pixel(self, px: float, py: float) -> Block | None:
+        """Renvoie le bloc situe aux coordonnees donnees."""
+
+        tile = self.get_tile_at_pixel(px, py)
+        if tile is not None:
+            return tile.block
+        return None
