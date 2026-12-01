@@ -1,7 +1,6 @@
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
-from model.terrain import Terrain
-
+from model.terrain import Terrain, Road, Grass, Dirt, Ice, Void
 
 class Circuit:
 
@@ -34,3 +33,31 @@ class Circuit:
             return tile.terrain
 
         return None
+
+    @staticmethod
+    def from_layout(layout: list[str]) -> "Circuit":
+        """Crée un circuit à partir d'une grille de caractères."""
+
+        terrains = {
+            "R": Road,
+            "G": Grass,
+            "D": Dirt,
+            "I": Ice,
+            "V": Void
+        }
+
+        grid = []
+
+        for row_idx in range(len(layout)):
+            row = []
+
+            for col_idx in range(len(layout[row_idx])):
+                letter = layout[row_idx][col_idx]
+                terrain = terrains[letter]()
+
+                tile = RoadTile(col_idx, row_idx, terrain)
+                row.append(tile)
+
+            grid.append(row)
+
+        return Circuit(grid)

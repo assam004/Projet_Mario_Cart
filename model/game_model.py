@@ -1,8 +1,6 @@
-from constants import GameState, GRID_ROWS, GRID_COLS
+from constants import GameState
 from model.car import Car
 from model.circuit import Circuit
-from model.road_tile import RoadTile
-from model.terrain import Road, Grass, Dirt, Ice, Void
 
 
 class GameModel:
@@ -10,50 +8,55 @@ class GameModel:
     def __init__(self):
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
-        self.car: Car | None = None
+        self.cars: list[Car] = []
 
 
-    def load_circuit(self) -> None:
-        """Crée un circuit composé de différents terrains."""
+    def load_circuit(self, circuit_id: int = 1) -> None:
+        """charge le circuit creer"."""
 
-        grid = []
+        if circuit_id == 1:
+            layout = [
+                "VVVVVVVVVVVVVVVV",
+                "VGGGGGGGGGGGGGGV",
+                "VGRRRRRRRRRRRGGV",
+                "VGRRRRRRRRRRRGGV",
+                "VGRRGGGGGGGRRGGV",
+                "VGRRGGGGGGGRRGGV",
+                "VGDDGGGGGGGRRGGV",
+                "VGDDGGGGGGGRRGGV",
+                "VGRRRRRRRRRRRGGV",
+                "VGRRRRRRRRRRRGGV",
+                "VGGGGGGGGGGGGGGV",
+                "VVVVVVVVVVVVVVVV"]
 
-        for row_idx in range(GRID_ROWS):
-            row = []
+        elif circuit_id == 2:
+            layout = [
+                "VVVVVVVVVVVVVVVV",
+                "VGGGGGGGGGGGGGGV",
+                "VGRRRRRRRRRRRGGV",
+                "VGRRRRRRRRRRRGGV",
+                "VGRRGGGGGGGIIGGV",
+                "VGRRGGGGGGGIIGGV",
+                "VGRRGGGGGGGIIGGV",
+                "VGRRGGGGGGGRRGGV",
+                "VGRRRRDDDRRRRGGV",
+                "VGRRRRDDDRRRRGGV",
+                "VGGGGGGGGGGGGGGV",
+                "VVVVVVVVVVVVVVVV"]
 
-            for col_idx in range(GRID_COLS):
+        else:
+            raise ValueError("Circuit inconnu")
 
-                if row_idx == 0 or row_idx == GRID_ROWS - 1:
-                    terrain = Void()
-
-                elif col_idx == 0 or col_idx == GRID_COLS - 1:
-                    terrain = Void()
-
-                elif 1 <= row_idx <= 3:
-                    terrain = Road()
-
-                elif 4 <= row_idx <= 5:
-                    terrain = Grass()
-
-                elif 6 <= row_idx <= 8:
-                    terrain = Dirt()
-
-                else:
-                    terrain = Ice()
-
-                tile = RoadTile(col_idx, row_idx, terrain)
-                row.append(tile)
-
-            grid.append(row)
-
-        self.circuit = Circuit(grid=grid)
+        self.circuit = Circuit.from_layout(layout)
         self.spawn_car()
 
     def spawn_car(self) -> None:
+        """Place les deux voitures au debut."""
+
         self.cars = [
-         Car(5, 1),  # Joueur 1
-          Car(9, 1)   # Joueur 2
-                    ]
+            Car(2, 2),  #player 1
+            Car(3, 2)   #playerr 2
+        ]
 
     def update(self) -> None:
         """Met à jour les deux voitures selon leur terrain."""
@@ -61,10 +64,10 @@ class GameModel:
         if self.state != GameState.RACING or self.circuit is None:
             return
 
-        # Parcourt les deux voitures
+        #Parcourt les deux voitures
         for car in self.cars:
 
-            # Récupère le terrain sous chaque voiture
+            #recup le terrain sous chaque voiture
             terrain = self.circuit.get_terrain_at_pixel(
                 car.x, car.y
             )
