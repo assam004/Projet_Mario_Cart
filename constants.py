@@ -54,6 +54,7 @@ TERRAIN_PHYSICS = {
 class GameState:
     MENU = "menu"
     RACING = "racing"
+    PAUSED = "paused"
 
 
 # --- Couleurs UI ---

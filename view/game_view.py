@@ -19,6 +19,9 @@ class GameView:
             self._draw_menu(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+        elif model.state == GameState.PAUSED:
+            self._draw_racing(model)
+            self._draw_pause_menu()
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
@@ -39,6 +42,28 @@ class GameView:
             text_surf = self.font.render(
                 label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+
+    def _draw_pause_menu(self) -> None:
+        overlay = pygame.Surface(self.screen.get_size(), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 180))
+        self.screen.blit(overlay, (0, 0))
+
+        cx = WINDOW_WIDTH // 2
+        title = self.font.render("Pause", True, COLOR_ACCENT)
+        self.screen.blit(title, title.get_rect(center=(cx, 160)))
+
+        options = ["REPRENDRE (Entrée)", "RECOMMENCER (R)", "QUITTER (Échap)"]
+
+        for i, label in enumerate(options):
+            y = 320 + i * 80
+            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
+                             rect, 2, border_radius=8)
+
+            color = COLOR_ACCENT if i == 0 else COLOR_TEXT
+            text = self.font.render(label, True, color)
+            self.screen.blit(text, text.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
 

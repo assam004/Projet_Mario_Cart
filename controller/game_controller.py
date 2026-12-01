@@ -40,9 +40,22 @@ class GameController:
 
         if state == GameState.MENU:
             self.handle_menu_key(key)
+        elif state == GameState.RACING and key == pygame.K_ESCAPE:
+            self.model.state = GameState.PAUSED
+        elif state == GameState.PAUSED:
+            self.handle_pause_key(key)
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
+            self.model.load_circuit()
+            self.model.state = GameState.RACING
+        elif key == pygame.K_ESCAPE:
+            self.quit()
+
+    def handle_pause_key(self, key: int) -> None:
+        if key == pygame.K_RETURN:
+            self.model.state = GameState.RACING
+        elif key == pygame.K_r:
             self.model.load_circuit()
             self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
