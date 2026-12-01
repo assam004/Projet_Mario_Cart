@@ -78,7 +78,7 @@ class GameView:
         title = self.font.render("Pause", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(cx, 160)))
 
-        options = ["REPRENDRE (Entrée)", "RECOMMENCER (R)", "QUITTER (Échap)"]
+        options = ["REPRENDRE (Entrée)", "RECOMMENCER (R)", "CIRCUITS (Échap)"]
 
         for i, label in enumerate(options):
             y = 320 + i * 80

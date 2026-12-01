@@ -72,7 +72,7 @@ class GameController:
             self.model.load_circuit(self.selected_circuit)
             self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
-            self.quit()
+            self.model.state = GameState.CIRCUIT_SELECT
 
     def update(self) -> None:
         """Met à jour les deux joueurs."""
