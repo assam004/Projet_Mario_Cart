@@ -1,6 +1,7 @@
 from constants import GameState
 from model.car import Car
 from model.circuit import Circuit
+from model.block import BoostBlock, CheckpointBlock, FinishBlock
 
 
 class GameModel:
@@ -48,7 +49,22 @@ class GameModel:
             raise ValueError("Circuit inconnu")
 
         self.circuit = Circuit.from_layout(layout)
+
+        #placement des blocs de boost et du checkpoint 1
+        for col in range(2, 4):
+            self.circuit.set_block(col, 4, BoostBlock())
+            self.circuit.set_block(col, 8, CheckpointBlock(1))
+
+        # placement du checkpoint 2
+        for col in range(11, 13):
+            self.circuit.set_block(col, 7, CheckpointBlock(2))
+
+        #placement de la ligne d'arrivée
+        for row in range(2, 4):
+            self.circuit.set_block(7, row, FinishBlock())
+
         self.spawn_car()
+
 
     def spawn_car(self) -> None:
         """Place les deux voitures au debut."""

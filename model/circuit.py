@@ -1,6 +1,7 @@
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
 from model.terrain import Terrain, Road, Grass, Dirt, Ice, Void
+from model.block import Block
 
 class Circuit:
 
@@ -54,10 +55,17 @@ class Circuit:
             for col_idx in range(len(layout[row_idx])):
                 letter = layout[row_idx][col_idx]
                 terrain = terrains[letter]()
-
                 tile = RoadTile(col_idx, row_idx, terrain)
                 row.append(tile)
 
             grid.append(row)
 
         return Circuit(grid)
+
+    def set_block(self, col: int, row: int, block: Block) -> None:
+        """place un bloc sur une case du circuit"""
+        tile = self.get_tile(col,row)
+
+        if tile is not None:
+            tile.block = block
+            tile.sprite = None
