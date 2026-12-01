@@ -70,9 +70,11 @@ class GameModel:
         """Place les deux voitures au debut."""
 
         self.cars = [
-            Car(2, 2),  #player 1
-            Car(3, 2)   #playerr 2
+            Car(7, 2),  #player 1
+            Car(7, 3)   #player 2
         ]
+        for car in self.cars:
+            car.angle = 90.0
 
     def update(self) -> None:
         """Met à jour les deux voitures selon leur terrain."""
