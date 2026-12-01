@@ -19,6 +19,7 @@ class GameController:
         self.input_handler = InputHandler()
         self.running = True
         self.selected_circuit = 1
+        self.race_start_time = 0
 
     def run(self) -> None:
         while self.running:
@@ -61,6 +62,7 @@ class GameController:
             self.selected_circuit = 2
         elif key == pygame.K_RETURN:
             self.model.load_circuit(self.selected_circuit)
+            self.race_start_time = pygame.time.get_ticks() #en ms
             self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
@@ -70,6 +72,7 @@ class GameController:
             self.model.state = GameState.RACING
         elif key == pygame.K_r:
             self.model.load_circuit(self.selected_circuit)
+            self.race_start_time = pygame.time.get_ticks() #en ms
             self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.CIRCUIT_SELECT
@@ -78,6 +81,10 @@ class GameController:
         """Met à jour les deux joueurs."""
 
         if self.model.state != GameState.RACING:
+            return
+        
+        elapsed_time = pygame.time.get_ticks() - self.race_start_time
+        if elapsed_time < 3000:
             return
 
         # Récupère les commandes des deux joueurs
@@ -108,7 +115,17 @@ class GameController:
             car.turn_right()
 
     def render(self) -> None:
-        self.view.draw(self.model, self.selected_circuit)
+        countdown_text = ""
+
+        if self.model.state == GameState.RACING:
+            elapsed_time = pygame.time.get_ticks() - self.race_start_time
+
+            if elapsed_time < 3000:
+                countdown_text = str(3 - elapsed_time // 1000) 
+            elif elapsed_time < 4000:
+                countdown_text = "GO !"
+
+        self.view.draw(self.model, self.selected_circuit, countdown_text)
 
     def quit(self) -> None:
         self.running = False

@@ -12,8 +12,9 @@ class GameView:
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.countdown_font = pygame.font.SysFont("Arial", 96, bold=True)
 
-    def draw(self, model: GameModel, selected_circuit: int) -> None:
+    def draw(self, model: GameModel, selected_circuit: int, countdown_text: str) -> None:
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
@@ -21,6 +22,10 @@ class GameView:
             self._draw_circuit_select(selected_circuit)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+            if countdown_text:
+                text = self.countdown_font.render(countdown_text, True, COLOR_ACCENT)
+                center = self.screen.get_rect().center
+                self.screen.blit(text, text.get_rect(center=center))
         elif model.state == GameState.PAUSED:
             self._draw_racing(model)
             self._draw_pause_menu()
