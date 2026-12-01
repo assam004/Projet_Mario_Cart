@@ -18,6 +18,7 @@ class GameController:
         self.view = GameView(self.screen)
         self.input_handler = InputHandler()
         self.running = True
+        self.selected_circuit = 1
 
     def run(self) -> None:
         while self.running:
@@ -44,19 +45,31 @@ class GameController:
             self.model.state = GameState.PAUSED
         elif state == GameState.PAUSED:
             self.handle_pause_key(key)
+        elif state == GameState.CIRCUIT_SELECT:
+            self.handle_circuit_select_key(key)
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
-            self.model.load_circuit()
-            self.model.state = GameState.RACING
+            self.model.state = GameState.CIRCUIT_SELECT
         elif key == pygame.K_ESCAPE:
             self.quit()
+
+    def handle_circuit_select_key(self, key: int) -> None:
+        if key == pygame.K_UP:
+            self.selected_circuit = 1
+        elif key == pygame.K_DOWN:
+            self.selected_circuit = 2
+        elif key == pygame.K_RETURN:
+            self.model.load_circuit(self.selected_circuit)
+            self.model.state = GameState.RACING
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.MENU
 
     def handle_pause_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
             self.model.state = GameState.RACING
         elif key == pygame.K_r:
-            self.model.load_circuit()
+            self.model.load_circuit(self.selected_circuit)
             self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
             self.quit()
@@ -95,7 +108,7 @@ class GameController:
             car.turn_right()
 
     def render(self) -> None:
-        self.view.draw(self.model)
+        self.view.draw(self.model, self.selected_circuit)
 
     def quit(self) -> None:
         self.running = False

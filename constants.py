@@ -55,6 +55,7 @@ class GameState:
     MENU = "menu"
     RACING = "racing"
     PAUSED = "paused"
+    CIRCUIT_SELECT = "circuit_select"
 
 
 # --- Couleurs UI ---

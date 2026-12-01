@@ -13,10 +13,12 @@ class GameView:
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
 
-    def draw(self, model: GameModel) -> None:
+    def draw(self, model: GameModel, selected_circuit: int) -> None:
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
+        elif model.state == GameState.CIRCUIT_SELECT:
+            self._draw_circuit_select(selected_circuit)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
         elif model.state == GameState.PAUSED:
@@ -42,6 +44,30 @@ class GameView:
             text_surf = self.font.render(
                 label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+
+    def _draw_circuit_select(self, selected_circuit: int) -> None:
+        cx = WINDOW_WIDTH // 2
+
+        title = self.font.render("Choisir un circuit", True, COLOR_ACCENT)
+        self.screen.blit(title, title.get_rect(center=(cx, 160)))
+
+        options = ["Circuit 1", "Circuit 2"]
+
+        for i, label in enumerate(options):
+            y = 320 + i * 80
+            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=8)
+
+            color = COLOR_TEXT
+            if i + 1 == selected_circuit:
+                color = COLOR_ACCENT
+
+            text = self.font.render(label, True, color)
+            self.screen.blit(text, text.get_rect(center=rect.center))
+
+        help_text = self.font.render("↑ / ↓ = Choisir   |   Entrée = Valider   |   Échap = Retour", True, COLOR_TEXT)
+        self.screen.blit(help_text, help_text.get_rect(center=(cx, 480)))
 
     def _draw_pause_menu(self) -> None:
         overlay = pygame.Surface(self.screen.get_size(), pygame.SRCALPHA)
