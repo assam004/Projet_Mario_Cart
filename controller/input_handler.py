@@ -21,9 +21,9 @@ class InputHandler:
 
         # Commandes du joueur 1
         p1 = {
-            "accelerate": keys[pygame.K_z],
+            "accelerate": keys[pygame.K_z] or keys[pygame.K_w],
             "brake": keys[pygame.K_s],
-            "left": keys[pygame.K_q],
+            "left": keys[pygame.K_q] or keys[pygame.K_a],
             "right": keys[pygame.K_d]
         }
 
