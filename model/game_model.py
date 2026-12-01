@@ -10,6 +10,8 @@ class GameModel:
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
         self.cars: list[Car] = []
+        self.total_laps = 10
+        self.winner = None
 
 
     def load_circuit(self, circuit_id: int = 1) -> None:
@@ -69,12 +71,14 @@ class GameModel:
     def spawn_car(self) -> None:
         """Place les deux voitures au debut."""
 
+        self.winner = None
         self.cars = [
             Car(7, 2),  #player 1
             Car(7, 3)   #player 2
         ]
         for car in self.cars:
             car.angle = 90.0
+            car.completed_laps = 0
 
             car.last_checkpoint = 0
             car.checkpoint_x = car.x
@@ -98,9 +102,11 @@ class GameModel:
 
         if self.state != GameState.RACING or self.circuit is None:
             return
+        if self.winner is not None:
+            return
 
         #Parcourt les deux voitures
-        for car in self.cars:
+        for player, car in enumerate(self.cars, start=1):
 
             #recup le terrain sous chaque voiture
             terrain = self.circuit.get_terrain_at_pixel(
@@ -134,3 +140,16 @@ class GameModel:
             #retour au dernier checkpoint si chute
             if new_terrain is None or new_terrain.name == "void":
                 self.respawn_car(car)
+                continue
+            finish_block = self.circuit.get_block_at_pixel(car.x,car.y)
+
+            if isinstance(finish_block, FinishBlock) and car.last_checkpoint == 2:
+                car.completed_laps += 1
+                car.last_checkpoint = 0
+                car.checkpoint_x = car.x
+                car.checkpoint_y = car.y
+                car.checkpoint_angle = car.angle
+
+                if car.completed_laps == self.total_laps:
+                    self.winner = player
+                    return

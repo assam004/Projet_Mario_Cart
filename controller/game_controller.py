@@ -82,6 +82,9 @@ class GameController:
 
         if self.model.state != GameState.RACING:
             return
+
+        if self.model.winner is not None:
+            return
         
         elapsed_time = pygame.time.get_ticks() - self.race_start_time
         if elapsed_time < 3000:

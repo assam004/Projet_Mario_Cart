@@ -22,6 +22,7 @@ class GameView:
             self._draw_circuit_select(selected_circuit)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+            self._draw_laps(model)
             if countdown_text:
                 text = self.countdown_font.render(countdown_text, True, COLOR_ACCENT)
                 center = self.screen.get_rect().center
@@ -95,6 +96,25 @@ class GameView:
             color = COLOR_ACCENT if i == 0 else COLOR_TEXT
             text = self.font.render(label, True, color)
             self.screen.blit(text, text.get_rect(center=rect.center))
+
+    def _draw_laps(self, model: GameModel) -> None:
+        for player, car in enumerate(model.cars, start=1):
+            lap = min(car.completed_laps + 1, model.total_laps)
+            label = f"J{player} — Tour {lap}/{model.total_laps}"
+            text = self.font.render(label, True, COLOR_TEXT)
+
+            if player == 1:
+                position = text.get_rect(topleft=(16, 16))
+            else:
+                position = text.get_rect(topright=(self.screen.get_width() - 16, 16))
+
+            self.screen.blit(text, position)
+
+        if model.winner is not None:
+            label = f"Joueur {model.winner} a gagné !"
+            text = self.font.render(label, True, COLOR_ACCENT)
+            center = self.screen.get_rect().center
+            self.screen.blit(text, text.get_rect(center=center))
 
     def _draw_racing(self, model: GameModel) -> None:
 
