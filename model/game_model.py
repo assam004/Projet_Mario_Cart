@@ -76,6 +76,23 @@ class GameModel:
         for car in self.cars:
             car.angle = 90.0
 
+            car.last_checkpoint = 0
+            car.checkpoint_x = car.x
+            car.checkpoint_y = car.y
+            car.checkpoint_angle = car.angle
+
+    def respawn_car(self, car: Car) -> None:
+        """Replace la voiture au dernier checkpoint valide."""
+
+        car.x = car.checkpoint_x
+        car.y = car.checkpoint_y
+        car.angle = car.checkpoint_angle
+
+        #réinitialise les vitesses
+        car.speed = 0.0
+        car.vx = 0.0
+        car.vy = 0.0
+
     def update(self) -> None:
         """Met à jour les deux voitures selon leur terrain."""
 
@@ -95,5 +112,25 @@ class GameModel:
             # Applique le boost
             if isinstance(block, BoostBlock):
                 car.speed = max(car.speed, 8.0)
+
+
+            if isinstance(block, CheckpointBlock):
+                if block.number == car.last_checkpoint + 1:
+                    car.last_checkpoint = block.number
+                    car.checkpoint_x = car.x
+                    car.checkpoint_y = car.y
+                    car.checkpoint_angle = car.angle
+
+                    print("Checkpoint valide :", block.number)
+
             # Met à jour la physique de chaque voiture
             car.update_position(terrain)
+
+            # Verifie le terrain apres le deplacement
+            new_terrain = self.circuit.get_terrain_at_pixel(
+                car.x, car.y
+            )
+
+            #retour au dernier checkpoint si chute
+            if new_terrain is None or new_terrain.name == "void":
+                self.respawn_car(car)
