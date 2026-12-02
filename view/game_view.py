@@ -98,12 +98,14 @@ class GameView:
             text = self.font.render(label, True, color)
             self.screen.blit(text, text.get_rect(center=rect.center))
 
-    def _draw_race_time(self, model: GameModel) -> None:
-        minutes = model.race_time // 60000
-        seconds = (model.race_time // 1000) % 60
-        hundredths = (model.race_time % 1000) // 10
+    def _format_time(self, time_ms: int) -> str:
+        minutes = time_ms // 60000
+        seconds = (time_ms // 1000) % 60
+        hundredths = (time_ms % 1000) // 10
+        return f"{minutes:02d}:{seconds:02d}.{hundredths:02d}"
 
-        label = f"Chrono {minutes:02d}:{seconds:02d}.{hundredths:02d}"
+    def _draw_race_time(self, model: GameModel) -> None:
+        label = f"Chrono {self._format_time(model.race_time)}"
         text = self.font.render(label, True, COLOR_TEXT)
         position = text.get_rect(midtop=(self.screen.get_width() // 2, 16))
         self.screen.blit(text, position)
@@ -120,6 +122,22 @@ class GameView:
                 position = text.get_rect(topright=(self.screen.get_width() - 16, 16))
 
             self.screen.blit(text, position)
+
+            best_time = "--"
+            if car.best_lap_time is not None:
+                best_time = self._format_time(car.best_lap_time)
+
+            best_text = self.font.render(
+                f"Meilleur : {best_time}", True, COLOR_TEXT
+            )
+
+            if player == 1:
+                best_position = best_text.get_rect(bottomleft=position.bottomleft)
+            else:
+                best_position = best_text.get_rect(bottomright=position.bottomright)
+
+            best_position.y += position.height + 4
+            self.screen.blit(best_text, best_position)
 
         if model.winner is not None:
             label = f"Joueur {model.winner} a gagné !"
