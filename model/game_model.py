@@ -1,6 +1,6 @@
 from constants import GameState
 from model.car import Car
-from model.circuit import Circuit
+from model.circuit import Circuit, create_circuit
 from model.block import BoostBlock, CheckpointBlock, FinishBlock, StartBlock
 
 
@@ -16,60 +16,9 @@ class GameModel:
         self.training_mode = False
 
     def load_circuit(self, circuit_id: int = 1) -> None:
-        """charge le circuit creer"."""
+        """Charge le circuit choisi et place les voitures."""
 
-        if circuit_id == 1:
-            layout = [
-                "VVVVVVVVVVVVVVVV",
-                "VGGGGGGGGGGGGGGV",
-                "VGRRRRRRRRRRRGGV",
-                "VGRRRRRRRRRRRGGV",
-                "VGRRGGGGGGGRRGGV",
-                "VGRRGGGGGGGRRGGV",
-                "VGDDGGGGGGGRRGGV",
-                "VGDDGGGGGGGRRGGV",
-                "VGRRRRRRRRRRRGGV",
-                "VGRRRRRRRRRRRGGV",
-                "VGGGGGGGGGGGGGGV",
-                "VVVVVVVVVVVVVVVV"]
-
-        elif circuit_id == 2:
-            layout = [
-                "VVVVVVVVVVVVVVVV",
-                "VGGGGGGGGGGGGGGV",
-                "VGRRRRRRRRRRRGGV",
-                "VGRRRRRRRRRRRGGV",
-                "VGRRGGGGGGGIIGGV",
-                "VGRRGGGGGGGIIGGV",
-                "VGRRGGGGGGGIIGGV",
-                "VGRRGGGGGGGRRGGV",
-                "VGRRRRDDDRRRRGGV",
-                "VGRRRRDDDRRRRGGV",
-                "VGGGGGGGGGGGGGGV",
-                "VVVVVVVVVVVVVVVV"]
-
-        else:
-            raise ValueError("Circuit inconnu")
-
-        self.circuit = Circuit.from_layout(layout)
-
-        #placement des blocs de boost et du checkpoint 1
-        for col in range(2, 4):
-            self.circuit.set_block(col, 4, BoostBlock())
-            self.circuit.set_block(col, 8, CheckpointBlock(1))
-
-        #placement du checkpoint 2
-        for col in range(11, 13):
-            self.circuit.set_block(col, 7, CheckpointBlock(2))
-
-        #placement de la ligne d'arrivée
-        for row in range(2, 4):
-            self.circuit.set_block(7, row, FinishBlock())
-
-        #placement des blocs de depart
-        self.circuit.set_block ( 8, 2, StartBlock(1))
-        self.circuit.set_block ( 8, 3, StartBlock(2))
-
+        self.circuit = create_circuit(circuit_id)
         self.spawn_car()
 
 

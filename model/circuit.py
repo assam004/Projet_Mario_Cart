@@ -1,41 +1,44 @@
+
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
 from model.terrain import Terrain, Road, Grass, Dirt, Ice, Void
-from model.block import Block
+from model.block import Block, BoostBlock, CheckpointBlock, FinishBlock, StartBlock
+
 
 class Circuit:
-    """circuit composé d'une grille de cases."""
-    def __init__(self,  grid: list[list[RoadTile]]):
+    """Circuit composé d'une grille de cases."""
+
+    def __init__(self, grid: list[list[RoadTile]]):
         self.grid = grid
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0
 
     def get_tile(self, col: int, row: int) -> RoadTile | None:
-        """renvoie une case du circuit selon la ligne et col"""
+        """Renvoie une case du circuit."""
 
-        #verifie que les coordonnées sont dans le circuit
         if 0 <= row < self.rows and 0 <= col < self.cols:
             return self.grid[row][col]
         return None
 
     def get_tile_at_pixel(self, px: float, py: float) -> RoadTile | None:
-        """renvoie la case situer aux corronnées en pixels"""
+        """Renvoie la case située aux coordonnées en pixels."""
 
-        #converti les pixels en indice de la grille
         col = int(px // TILE_SIZE)
         row = int(py // TILE_SIZE)
+
         return self.get_tile(col, row)
 
     def pixel_width(self) -> int:
-        """renvoie la largeur du circuit en pixels"""
+        """Renvoie la largeur du circuit en pixels."""
         return self.cols * TILE_SIZE
 
     def pixel_height(self) -> int:
-        """renvoie la hauteur du circuit en pixels"""
+        """Renvoie la hauteur du circuit en pixels."""
         return self.rows * TILE_SIZE
 
     def get_terrain_at_pixel(self, px: float, py: float) -> Terrain | None:
         """Renvoie le terrain situé aux coordonnées données."""
+
         tile = self.get_tile_at_pixel(px, py)
 
         if tile is not None:
@@ -47,7 +50,6 @@ class Circuit:
     def from_layout(layout: list[str]) -> "Circuit":
         """Crée un circuit à partir d'une grille de caractères."""
 
-        #on associe chaque caractere a un type de terrain
         terrains = {
             "R": Road,
             "G": Grass,
@@ -57,33 +59,118 @@ class Circuit:
         }
 
         grid = []
-        #parcourt les ligne du circuit
+
         for row_idx in range(len(layout)):
             row = []
-            #creer chaque case avec le terrain correspondant
+
             for col_idx in range(len(layout[row_idx])):
                 letter = layout[row_idx][col_idx]
                 terrain = terrains[letter]()
                 tile = RoadTile(col_idx, row_idx, terrain)
                 row.append(tile)
-            #ajoute la ligne a la grille
+
             grid.append(row)
 
         return Circuit(grid)
 
     def set_block(self, col: int, row: int, block: Block) -> None:
-        """place un bloc sur une case du circuit"""
-        tile = self.get_tile(col,row)
+        """Place un bloc sur une case du circuit."""
+
+        tile = self.get_tile(col, row)
 
         if tile is not None:
             tile.block = block
-            #reinit le sprite pour afficher le nv sprite
             tile.sprite = None
 
     def get_block_at_pixel(self, px: float, py: float) -> Block | None:
-        """Renvoie le bloc situe aux coordonnees donnees."""
+        """Renvoie le bloc situé aux coordonnées données."""
 
         tile = self.get_tile_at_pixel(px, py)
+
         if tile is not None:
             return tile.block
+
         return None
+
+
+def create_circuit(circuit_id):
+    """Crée le circuit choisi avec ses terrains et ses blocs."""
+
+    # CIRCUIT 1
+    if circuit_id == 1:
+        layout = [
+            "VVVVVVVVVVVVVVVV",
+            "VGGGGGGGGGGGGGGV",
+            "VGRRRRRRRRRRRGGV",
+            "VGRRRRRRRRRRRGGV",
+            "VGRRGGGGGGGRRGGV",
+            "VGRRGGGGGGGRRGGV",
+            "VGDDGGGGGGGRRGGV",
+            "VGDDGGGGGGGRRGGV",
+            "VGRRRRRRRRRRRGGV",
+            "VGRRRRRRRRRRRGGV",
+            "VGGGGGGGGGGGGGGV",
+            "VVVVVVVVVVVVVVVV"
+        ]
+
+    # CIRCUIT 2
+    elif circuit_id == 2:
+        layout = [
+            "VVVVVVVVVVVVVVVV",
+            "VGGGGGGGGGGGGGGV",
+            "VIIRRRRRRRRRRRRV",
+            "VIIRRRRRRRRRRRRV",
+            "VRRGGGGGGGGGGRRV",
+            "VRRGRRDRRRGGGIRV",
+            "VIIGRRDRRRGGGRIV",
+            "VIIGRIVVRRVGVRRV",
+            "VRRRRRGGRRRRRIIV",
+            "VRRRRRGGRRRRRIRV",
+            "VVVVVVVVVVVVVVVV",
+            "VVVVVVVVVVVVVVVV"
+        ]
+
+    else:
+        raise ValueError("Circuit inconnu")
+
+    # Création de la grille
+    circuit = Circuit.from_layout(layout)
+
+    # BLOCS DU CIRCUIT 1
+    if circuit_id == 1:
+
+        # Boosts et checkpoint 1
+        for col in range(2, 4):
+            circuit.set_block(col, 4, BoostBlock())
+            circuit.set_block(col, 8, CheckpointBlock(1))
+
+        # Checkpoint 2
+        for col in range(11, 13):
+            circuit.set_block(col, 7, CheckpointBlock(2))
+
+    # BLOCS DU CIRCUIT 2
+    elif circuit_id == 2:
+
+        # Checkpoint 1 : anciennes positions des x à gauche
+        for row in range(8, 10):
+            circuit.set_block(3, row, CheckpointBlock(1))
+
+        # Checkpoint 2 : anciennes positions des x à droite
+        for row in range(8, 10):
+            circuit.set_block(11, row, CheckpointBlock(2))
+
+        # Boosts
+        for row in range(5, 7):
+            circuit.set_block(5, row, BoostBlock())
+
+    # BLOCS COMMUNS AUX DEUX CIRCUITS
+
+    # Ligne d'arrivée
+    for row in range(2, 4):
+        circuit.set_block(7, row, FinishBlock())
+
+    # Départs des joueurs
+    circuit.set_block(8, 2, StartBlock(1))
+    circuit.set_block(8, 3, StartBlock(2))
+
+    return circuit
