@@ -35,45 +35,33 @@ class Car:
         # Vitesse horizontale et verticale
         self.vx: float = 0.0
         self.vy: float = 0.0   
-        self.motor = True
-        self.frein = True
-        self.direction = True     
+   
 
         # Création de l'image de la voiture
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
-        """Augmente la vitesse si le moteur est actif."""
+        """Augmente la vitesse de la voiture."""
 
-        if self.motor:
-            self.speed += CAR_ACCELERATION
-            self.speed = min(self.speed, CAR_MAX_SPEED)
+        self.speed += CAR_ACCELERATION
+        self.speed = min(self.speed, CAR_MAX_SPEED)
 
     def brake(self) -> None:
-        """Freine si le freinage est actif."""
+        """Freine la voiture ou la fait reculer."""
 
-        if self.frein:
-            self.speed -= CAR_ACCELERATION
-            self.speed = max(self.speed, -CAR_MAX_REVERSE_SPEED)
+        self.speed -= CAR_ACCELERATION
+        self.speed = max(self.speed, -CAR_MAX_REVERSE_SPEED)
 
     def turn_left(self) -> None:
-        """Tourne à gauche si la direction est active."""
+        """Tourne la voiture vers la gauche."""
 
-        if self.direction:
-            self.angle -= CAR_TURN_SPEED
+        self.angle -= CAR_TURN_SPEED
 
     def turn_right(self) -> None:
-        """Tourne à droite si la direction est active."""
+        """Tourne la voiture vers la droite."""
 
-        if self.direction:
-            self.angle += CAR_TURN_SPEED
-            
-    def reset_commands(self) -> None:
-        """Réactive toutes les commandes de la voiture."""
+        self.angle += CAR_TURN_SPEED
 
-        self.motor = True
-        self.frein = True
-        self.direction = True
     def update_position(self, terrain=None) -> None:
          """Met à jour la voiture selon le terrain."""
 

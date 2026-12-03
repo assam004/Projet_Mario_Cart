@@ -43,20 +43,11 @@ class GameController:
 
         if state == GameState.MENU:
             self.handle_menu_key(key)
+
         elif state == GameState.RACING:
             if key == pygame.K_ESCAPE:
                 self.pause_start_time = pygame.time.get_ticks()
                 self.model.state = GameState.PAUSED
-            elif self.model.winner is None:
-                if pygame.time.get_ticks() - self.race_start_time >= 3000:
-
-                    #retour au checkpoint du joueur 1
-                    if key == pygame.K_r:
-                        self.model.respawn_car(self.model.cars[0])
-
-                    #retour au checkpoint du joueur 2
-                    elif key == pygame.K_p and len(self.model.cars) > 1:
-                        self.model.respawn_car(self.model.cars[1])
 
         elif state == GameState.PAUSED:
             self.handle_pause_key(key)
