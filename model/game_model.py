@@ -13,7 +13,7 @@ class GameModel:
         self.total_laps = 10
         self.winner = None
         self.race_time = 0
-
+        self.training_mode = False
 
     def load_circuit(self, circuit_id: int = 1) -> None:
         """charge le circuit creer"."""
@@ -84,10 +84,9 @@ class GameModel:
 
         self.race_time = 0
         self.winner = None
-        self.cars = [
-           Car(7, 2, (255, 0, 0)),  # Joueur 1 : rouge
-           Car(7, 3, (0, 0, 255))   # Joueur 2 : bleu
-                    ]
+        self.cars = [Car(7, 2, (255, 0, 0))]  # Joueur 1 : rouge
+        if not self.training_mode:
+            self.cars.append(Car(7, 3, (0, 0, 255)))   # Joueur 2 : bleu hors mode entraînement
         
         for car in self.cars:
             car.angle = 90.0
@@ -177,13 +176,13 @@ class GameModel:
                     car.best_lap_time = lap_time
 
                 car.lap_start_time = self.race_time
-
-                car.completed_laps += 1
                 car.last_checkpoint = 0
                 car.checkpoint_x = car.x
                 car.checkpoint_y = car.y
                 car.checkpoint_angle = car.angle
 
-                if car.completed_laps == self.total_laps:
-                    self.winner = player
-                    return
+                if not self.training_mode:
+                    car.completed_laps += 1
+                    if car.completed_laps == self.total_laps:
+                        self.winner = player
+                        return

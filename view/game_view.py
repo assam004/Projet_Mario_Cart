@@ -40,7 +40,8 @@ class GameView:
             "Jeu de course 2D", True, COLOR_ACCENT)
         self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
 
-        options = [("JOUER (Enter)", GameState.RACING),
+        options = [("JOUER (Enter)", GameState.CIRCUIT_SELECT),
+                   ("ENTRAINEMENT (E)", GameState.CIRCUIT_SELECT),
                    ("QUITTER (Escape)", None)]
         for i, (label, _) in enumerate(options):
             y = 320 + i * 80
@@ -112,32 +113,39 @@ class GameView:
 
     def _draw_laps(self, model: GameModel) -> None:
         for player, car in enumerate(model.cars, start=1):
-            lap = min(car.completed_laps , model.total_laps)
-            label = f"J{player} — Tour {lap}/{model.total_laps}"
-            text = self.font.render(label, True, COLOR_TEXT)
+            best_y = 16
 
-            if player == 1:
-                position = text.get_rect(topleft=(16, 16))
-            else:
-                position = text.get_rect(topright=(self.screen.get_width() - 16, 16))
+            if not model.training_mode:
+                lap = min(car.completed_laps, model.total_laps)
+                label = f"J{player} — Tour {lap}/{model.total_laps}"
+                text = self.font.render(label, True, COLOR_TEXT)
 
-            self.screen.blit(text, position)
+                if player == 1:
+                    position = text.get_rect(topleft=(16, 16))
+                else:
+                    position = text.get_rect(
+                        topright=(self.screen.get_width() - 16, 16)
+                    )
+
+                self.screen.blit(text, position)
+                best_y = position.bottom + 4
 
             best_time = "--"
             if car.best_lap_time is not None:
                 best_time = self._format_time(car.best_lap_time)
 
             best_text = self.font.render(
-                f"Meilleur : {best_time}", True, COLOR_TEXT
+                f"J{player} — Meilleur : {best_time}", True, COLOR_TEXT
             )
 
             if player == 1:
-                best_position = best_text.get_rect(bottomleft=position.bottomleft)
+                position = best_text.get_rect(topleft=(16, best_y))
             else:
-                best_position = best_text.get_rect(bottomright=position.bottomright)
+                position = best_text.get_rect(
+                    topright=(self.screen.get_width() - 16, best_y)
+                )
 
-            best_position.y += position.height + 4
-            self.screen.blit(best_text, best_position)
+            self.screen.blit(best_text, position)
 
         if model.winner is not None:
             label = f"Joueur {model.winner} a gagné !"

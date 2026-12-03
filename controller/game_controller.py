@@ -55,7 +55,7 @@ class GameController:
                         self.model.respawn_car(self.model.cars[0])
 
                     #retour au checkpoint du joueur 2
-                    elif key == pygame.K_p:
+                    elif key == pygame.K_p and len(self.model.cars) > 1:
                         self.model.respawn_car(self.model.cars[1])
 
         elif state == GameState.PAUSED:
@@ -66,6 +66,10 @@ class GameController:
             
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
+            self.model.training_mode = False
+            self.model.state = GameState.CIRCUIT_SELECT
+        elif key == pygame.K_e:
+            self.model.training_mode = True
             self.model.state = GameState.CIRCUIT_SELECT
         elif key == pygame.K_ESCAPE:
             self.quit()
@@ -111,11 +115,9 @@ class GameController:
         # Récupère les commandes des deux joueurs
         inputs = self.input_handler.get_inputs()
 
-        # Joueur 1
-        self.apply_input(self.model.cars[0], inputs[0])
-
-        # Joueur 2
-        self.apply_input(self.model.cars[1], inputs[1])
+        # Joueur 1 et 2
+        for i, car in enumerate(self.model.cars):
+            self.apply_input(car, inputs[i])
 
         # Met à jour la physique des deux voitures
         self.model.update()
