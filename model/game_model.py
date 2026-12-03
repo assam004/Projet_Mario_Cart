@@ -1,7 +1,8 @@
 from constants import GameState
 from model.car import Car
 from model.circuit import Circuit
-from model.block import BoostBlock, CheckpointBlock, FinishBlock
+from model.block import BoostBlock, CheckpointBlock, FinishBlock, StartBlock
+
 
 class GameModel:
 
@@ -65,6 +66,10 @@ class GameModel:
         for row in range(2, 4):
             self.circuit.set_block(7, row, FinishBlock())
 
+        #placement des blocs de depart
+        self.circuit.set_block ( 8, 2, StartBlock(1))
+        self.circuit.set_block ( 8, 3, StartBlock(2))
+
         self.spawn_car()
 
 
@@ -73,10 +78,21 @@ class GameModel:
 
         self.race_time = 0
         self.winner = None
-        self.cars = [Car(7, 2, (255, 0, 0))]  # Joueur 1 : rouge
-        if not self.training_mode:
-            self.cars.append(Car(7, 3, (0, 0, 255)))   # Joueur 2 : bleu hors mode entraînement
-        
+
+        self.cars = []#liste des voitures
+
+        #parcours les cases du circuit
+        for row in self.circuit.grid:
+            for tile in row:
+                #recherche les blocs de depart
+                if isinstance(tile.block, StartBlock):
+                    #place la voiture rouge du joueur 1
+                    if tile.block.number == 1:
+                        self.cars.append(Car(tile.col, tile.row, (255, 0, 0)))
+                    #place la voiture bleue sauf en mode entrainement
+                    elif tile.block.number == 2 and not self.training_mode:
+                        self.cars.append(Car(tile.col, tile.row, (0, 0, 255)))
+
         for car in self.cars:
             car.angle = 90.0
             car.completed_laps = 0

@@ -18,6 +18,7 @@ class CheckpointBlock(Block):
 
     def __init__(self, number: int):
         Block.__init__(self, "checkpoint", (255, 255, 0))
+        #num du checkpoint pour respecter l'ordre de passage
         self.number = number
 
 
@@ -27,4 +28,10 @@ class FinishBlock(Block):
     def __init__(self):
         Block.__init__(self, "finish", (255, 255, 255))
 
+class StartBlock(Block):
+    """Représente la position de depart d'un joueur."""
 
+    def __init__(self, number: int):
+        Block.__init__(self, "start", (180, 180, 180))
+        #num du joueur associé au bloc de départ
+        self.number = number
