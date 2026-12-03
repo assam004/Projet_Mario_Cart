@@ -85,9 +85,10 @@ class GameModel:
         self.race_time = 0
         self.winner = None
         self.cars = [
-            Car(7, 2),  #player 1
-            Car(7, 3)   #player 2
-        ]
+           Car(7, 2, (255, 0, 0)),  # Joueur 1 : rouge
+           Car(7, 3, (0, 0, 255))   # Joueur 2 : bleu
+                    ]
+        
         for car in self.cars:
             car.angle = 90.0
             car.completed_laps = 0

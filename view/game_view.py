@@ -112,7 +112,7 @@ class GameView:
 
     def _draw_laps(self, model: GameModel) -> None:
         for player, car in enumerate(model.cars, start=1):
-            lap = min(car.completed_laps + 1, model.total_laps)
+            lap = min(car.completed_laps , model.total_laps)
             label = f"J{player} — Tour {lap}/{model.total_laps}"
             text = self.font.render(label, True, COLOR_TEXT)
 

@@ -18,12 +18,15 @@ from constants import (
 class Car:
     """Représente une voiture et gère ses déplacements."""
 
-    def __init__(self, start_col: int, start_row: int):
+    def __init__(self, start_col: int, start_row: int, color=(255, 0, 0)):
         """Initialise la position et les propriétés de la voiture."""
 
         # Position de départ au centre de la case
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
+
+        #couleur
+        self.color = color
 
         # Vitesse et orientation initiales
         self.speed: float = 0.0
@@ -114,8 +117,9 @@ class Car:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
 
         # Carrosserie rouge
+        # Carrosserie de la voiture
         pygame.draw.rect(
-            surf, (255, 0, 0),
+            surf, self.color,
             (0, 0, CAR_WIDTH, CAR_HEIGHT),
             border_radius=5
         )
