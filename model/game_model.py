@@ -1,8 +1,8 @@
 from constants import GameState
 from model.car import Car
 from model.circuit import Circuit
-from model.block import BoostBlock, CheckpointBlock, FinishBlock
-
+from model.block import (BoostBlock, CheckpointBlock, FinishBlock, MotorBlock,
+    FreinBlock, DirectionBlock, ResetBlock)
 
 class GameModel:
 
@@ -58,13 +58,23 @@ class GameModel:
             self.circuit.set_block(col, 4, BoostBlock())
             self.circuit.set_block(col, 8, CheckpointBlock(1))
 
-        # placement du checkpoint 2
+        #placement du checkpoint 2
         for col in range(11, 13):
             self.circuit.set_block(col, 7, CheckpointBlock(2))
 
         #placement de la ligne d'arrivée
         for row in range(2, 4):
             self.circuit.set_block(7, row, FinishBlock())
+
+        #placement des blocs speciaux
+        self.circuit.set_block(5, 2, MotorBlock())
+        self.circuit.set_block(5, 3, ResetBlock())
+
+        self.circuit.set_block(5, 8, FreinBlock())
+        self.circuit.set_block(6, 8, ResetBlock())
+
+        self.circuit.set_block(11, 5, DirectionBlock())
+        self.circuit.set_block(11, 6, ResetBlock())
 
         self.spawn_car()
 
@@ -100,6 +110,7 @@ class GameModel:
         car.speed = 0.0
         car.vx = 0.0
         car.vy = 0.0
+        car.reset_commands()
 
     def update(self) -> None:
         """Met à jour les deux voitures selon leur terrain."""
@@ -119,10 +130,22 @@ class GameModel:
             #recup le bloc sous la voiture
             block = self.circuit.get_block_at_pixel(car.x, car.y)
 
-            # Applique le boost
+            #applique le boost
             if isinstance(block, BoostBlock):
                 car.speed = max(car.speed, 8.0)
 
+            #effets des blocs spéciaux
+            if isinstance(block, MotorBlock):
+                car.motor = False
+
+            if isinstance(block, FreinBlock):
+                car.frein = False
+
+            if isinstance(block, DirectionBlock):
+                car.direction = False
+
+            if isinstance(block, ResetBlock):
+                car.reset_commands()
 
             if isinstance(block, CheckpointBlock):
                 if block.number == car.last_checkpoint + 1:

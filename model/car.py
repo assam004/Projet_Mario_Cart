@@ -31,39 +31,46 @@ class Car:
 
         # Vitesse horizontale et verticale
         self.vx: float = 0.0
-        self.vy: float = 0.0        
+        self.vy: float = 0.0   
+        self.motor = True
+        self.frein = True
+        self.direction = True     
 
         # Création de l'image de la voiture
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
-        """Augmente la vitesse de la voiture."""
+        """Augmente la vitesse si le moteur est actif."""
 
-        self.speed += CAR_ACCELERATION
-
-        # Limite la vitesse maximale en marche avant
-        self.speed = min(self.speed, CAR_MAX_SPEED)
+        if self.motor:
+            self.speed += CAR_ACCELERATION
+            self.speed = min(self.speed, CAR_MAX_SPEED)
 
     def brake(self) -> None:
-        """Freine la voiture ou la fait reculer."""
+        """Freine si le freinage est actif."""
 
-        self.speed -= CAR_ACCELERATION
-
-        # Limite la vitesse maximale en marche arrière
-        self.speed = max(self.speed, -CAR_MAX_REVERSE_SPEED)
+        if self.frein:
+            self.speed -= CAR_ACCELERATION
+            self.speed = max(self.speed, -CAR_MAX_REVERSE_SPEED)
 
     def turn_left(self) -> None:
-        """Tourne la voiture vers la gauche."""
+        """Tourne à gauche si la direction est active."""
 
-        # Augmente l'angle de la voiture
-        self.angle -= CAR_TURN_SPEED
+        if self.direction:
+            self.angle -= CAR_TURN_SPEED
 
     def turn_right(self) -> None:
-        """Tourne la voiture vers la droite."""
+        """Tourne à droite si la direction est active."""
 
-        # Diminue l'angle de la voiture
-        self.angle += CAR_TURN_SPEED
+        if self.direction:
+            self.angle += CAR_TURN_SPEED
+            
+    def reset_commands(self) -> None:
+        """Réactive toutes les commandes de la voiture."""
 
+        self.motor = True
+        self.frein = True
+        self.direction = True
     def update_position(self, terrain=None) -> None:
          """Met à jour la voiture selon le terrain."""
 
