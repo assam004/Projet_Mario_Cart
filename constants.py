@@ -38,8 +38,8 @@ TERRAIN_PHYSICS = {
 class GameState:
     MENU = "menu"
     RACING = "racing"
-    PAUSED = "paused"
-    CIRCUIT_SELECT = "circuit_select"
+    PAUSED = "paused" #on nomme l'état pour pouvoir l'ajouter
+    CIRCUIT_SELECT = "circuit_select" #pareil
 
 
 # --- Couleurs UI ---

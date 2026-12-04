@@ -172,7 +172,7 @@ def create_circuit(circuit_id):
     # BLOCS COMMUNS AUX DEUX CIRCUITS
 
     # Départs des joueurs
-    circuit.set_block(8, 2, StartBlock(1))
-    circuit.set_block(8, 3, StartBlock(2))
+    circuit.set_block(8, 2, StartBlock(1)) #position du premier bloc de départ(et d'arrivée)
+    circuit.set_block(8, 3, StartBlock(2)) #position du deuxième bloc de départ(et d'arrivée)
 
     return circuit
