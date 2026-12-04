@@ -44,4 +44,5 @@ py -3.12 -m venv .venv
 
 ## Utilisation de l'IA
 
-XXXXXXXXXX (a compeleter a la fin )
+Andréa :
+Dans ce projet, l'IA a été pour moi une aide conséquente puisque lorsque je ne comprenais pas comment faire un certain code, elle m'aidait à me repérer. Ma méthode de travail était d'essayer de faire ce que je pouvais dans chacune de mes tâches et, lorsque j'étais bloqué je l'utilisais pour comprendre mes erreurs et être capable de finir la tâche en question. Malgré son utilisation, j'ai fais en sorte de comprendre chaque ligne de mes codes et n'hésitais pas à rester de longues minutes sur une seule ligne de code que je ne comprenais pas.
