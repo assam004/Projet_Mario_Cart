@@ -108,7 +108,7 @@ class GameModel:
                 continue
             finish_block = self.circuit.get_block_at_pixel(car.x,car.y)
 
-            if isinstance(finish_block, FinishBlock) and car.last_checkpoint == 2:
+            if isinstance(finish_block, StartBlock) and car.last_checkpoint == 2:
                 lap_time = self.race_time - car.lap_start_time
                 if car.best_lap_time is None or lap_time < car.best_lap_time:
                     car.best_lap_time = lap_time

@@ -171,10 +171,6 @@ def create_circuit(circuit_id):
 
     # BLOCS COMMUNS AUX DEUX CIRCUITS
 
-    # Ligne d'arrivée
-    for row in range(2, 4):
-        circuit.set_block(7, row, FinishBlock())
-
     # Départs des joueurs
     circuit.set_block(8, 2, StartBlock(1))
     circuit.set_block(8, 3, StartBlock(2))
