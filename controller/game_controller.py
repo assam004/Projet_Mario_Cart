@@ -106,7 +106,7 @@ class GameController:
         # Récupère les commandes des deux joueurs
         inputs = self.input_handler.get_inputs()
 
-        # Joueur 1 et 2
+        # Commandes de chaque joueur
         for i, car in enumerate(self.model.cars):
           terrain = self.model.circuit.get_terrain_at_pixel(car.x, car.y)
           self.apply_input(car, inputs[i], terrain)

@@ -9,8 +9,9 @@ class Block:
 class BoostBlock(Block):
     """Représente un bloc d'accélération."""
 
-    def __init__(self):
+    def __init__(self, direction):
         Block.__init__(self, "boost", (255, 165, 0))
+        self.direction = direction
 
 
 class CheckpointBlock(Block):

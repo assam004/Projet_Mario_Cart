@@ -27,13 +27,12 @@ CAR_TURN_SPEED = 2
 CAR_GRIP = 0.06
 
 # Paramètres physiques selon le terrain
-# Paramètres physiques selon le terrain (valeurs de test)
 TERRAIN_PHYSICS = {
-    "road":  {"traction": 1.0, "grip": 0.08},
-    "grass": {"traction": 0.2, "grip": 0.08},
-    "dirt":  {"traction": 0.1, "grip": 0.05},
-    "ice":   {"traction": 0.05, "grip": 0.01}
-                  }
+    "road":  {"traction": 1.0, "grip": 0.1, "resistance": 1.0},
+    "grass": {"traction": 0.8, "grip": 0.08, "resistance": 0.96},
+    "dirt":  {"traction": 0.7, "grip": 0.09, "resistance": 0.95},
+    "ice":   {"traction": 0.2, "grip": 0.01, "resistance": 1.0}
+}
 
 
 class GameState:

@@ -28,7 +28,7 @@ class GameModel:
         self.race_time = 0
         self.winner = None
 
-        self.cars = []#liste des voitures
+        self.cars = []
 
         #parcours les cases du circuit
         for row in self.circuit.grid:
@@ -93,8 +93,6 @@ class GameModel:
                     car.checkpoint_x = car.x
                     car.checkpoint_y = car.y
                     car.checkpoint_angle = car.angle
-
-                    print("Checkpoint valide :", block.number)
 
             # Met à jour la physique de chaque voiture
             car.update_position(terrain)

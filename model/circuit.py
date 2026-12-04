@@ -121,11 +121,11 @@ def create_circuit(circuit_id):
             "VIIRRRRRRRRRRRRV",
             "VIIRRRRRRRRRRRRV",
             "VRRGGGGGGGGGGRRV",
-            "VRRGRRDRRRGGGIRV",
-            "VIIGRRDRRRGGGRIV",
+            "VRRGRRRRRRGGGIRV",
+            "VIIGRRRRRRGGGRIV",
             "VIIGRIVVRRVGVRRV",
-            "VRRRRRVVRRRRRIIV",
-            "VRRRRRVVRRRRRIRV",
+            "VRRRRRVVDDRRRIIV",
+            "VRRRRRVVDDRRRIRV",
             "VVVVVVVVVVVVVVVV",
             "VVVVVVVVVVVVVVVV"
 ]
@@ -146,28 +146,28 @@ def create_circuit(circuit_id):
         for row in range(8, 10):
             circuit.set_block(7, row, CheckpointBlock(2))
 
-        # Boosts en haut
+        # Boosts du haut direction a gauche
         for row in range(2, 4):
-            circuit.set_block(11, row, BoostBlock())
+            circuit.set_block(11, row, BoostBlock("left"))
 
-        # Boosts en bas
+        # Boosts du bas direction a droite
         for row in range(8, 10):
-            circuit.set_block(4, row, BoostBlock())
+            circuit.set_block(4, row, BoostBlock("right"))
 
           # BLOCS DU CIRCUIT 2
     elif circuit_id == 2:
 
-        # Checkpoint 1 : anciennes positions des x à gauche
+        # Checkpoint 1 : 
         for row in range(8, 10):
             circuit.set_block(3, row, CheckpointBlock(1))
 
-        # Checkpoint 2 : anciennes positions des x à droite
+        # Checkpoint 2 : 
         for row in range(8, 10):
             circuit.set_block(11, row, CheckpointBlock(2))
 
         # Boosts
-        for row in range(2, 4):
-          circuit.set_block(11, row, BoostBlock())
+        for row in range(5, 7):
+            circuit.set_block(5, row, BoostBlock("right"))
 
     # BLOCS COMMUNS AUX DEUX CIRCUITS
 

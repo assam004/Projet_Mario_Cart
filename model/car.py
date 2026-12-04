@@ -80,33 +80,34 @@ class Car:
     def update_position(self, terrain=None) -> None:
         """Met à jour la voiture selon le terrain."""
 
-        # Adhérence par défaut
         grip = CAR_GRIP
+        resistance = 1.0
 
-        # Récupère l'adhérence du terrain
+        # Récupère les paramètres du terrain
         if terrain is not None:
             if terrain.name in TERRAIN_PHYSICS:
-                grip = TERRAIN_PHYSICS[terrain.name]["grip"]
+                params = TERRAIN_PHYSICS[terrain.name]
+                grip = params["grip"]
+                resistance = params["resistance"]
 
-        # Frottement de l'air
-        self.speed *= CAR_AIR_FRICTION
+        # Applique les frottements
+        self.speed *= CAR_AIR_FRICTION * resistance
 
-        if abs(self.speed) < 0.01:
-            self.speed = 0
 
-        # Direction de la voiture
+        # Calcule la direction
         angle_rad = math.radians(self.angle)
 
         target_vx = -math.sin(angle_rad) * self.speed
         target_vy = math.cos(angle_rad) * self.speed
 
-        # Adhérence du terrain
+        # Applique l'adhérence
         self.vx += (target_vx - self.vx) * grip
         self.vy += (target_vy - self.vy) * grip
 
-        # Déplacement
+        # Déplace la voiture
         self.x += self.vx
         self.y += self.vy
+
 
     def build_sprite(self) -> pygame.Surface:
         """Crée l'image de la voiture."""
