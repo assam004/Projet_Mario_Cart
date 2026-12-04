@@ -1,7 +1,7 @@
 import pygame
 from constants import TILE_SIZE
 from model.terrain import Terrain, Road
-from model.block import Block
+from model.block import Block, CheckpointBlock, BoostBlock
 
 
 class RoadTile:
@@ -30,11 +30,32 @@ class RoadTile:
         surface.fill(self.terrain.color)
         pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 2)
 
-        #dessin le bloc du centre de la case
-        if self.block is not None:
+        if isinstance(self.block, CheckpointBlock):
+            # Checkpoint sur toute la case
+            surface.fill(self.block.color)
+
+        elif isinstance(self.block, BoostBlock):
+            # Boost orange
             pygame.draw.rect(
-                surface,
-                self.block.color,
+                surface, self.block.color,
+                (4, 4, tile_size - 8, tile_size - 8)
+            )
+
+            # Premier chevron
+            pygame.draw.lines(
+                surface, (255, 255, 255), False,
+                [(14, 20), (25, 32), (14, 44)], 4
+            )
+
+            # Deuxième chevron
+            pygame.draw.lines(
+                surface, (255, 255, 255), False,
+                [(30, 20), (41, 32), (30, 44)], 4
+            )
+
+        elif self.block is not None:
+            pygame.draw.rect(
+                surface, self.block.color,
                 (10, 10, tile_size - 20, tile_size - 20)
             )
         #memorise le sprite pour pas le recreer

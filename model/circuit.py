@@ -100,16 +100,16 @@ def create_circuit(circuit_id):
     if circuit_id == 1:
         layout = [
             "VVVVVVVVVVVVVVVV",
-            "VGGGGGGGGGGGGGGV",
-            "VGRRRRRRRRRRRGGV",
-            "VGRRRRRRRRRRRGGV",
-            "VGRRGGGGGGGRRGGV",
-            "VGRRGGGGGGGRRGGV",
-            "VGDDGGGGGGGRRGGV",
-            "VGDDGGGGGGGRRGGV",
-            "VGRRRRRRRRRRRGGV",
-            "VGRRRRRRRRRRRGGV",
-            "VGGGGGGGGGGGGGGV",
+            "VVVVVVVVVVVVVVVV",
+            "VIIRRRRRRRRRRRRV",
+            "VIIRRRRRRRRRRRRV",
+            "VRRGGGGGGGGGGRRV",
+            "VRRGGGGGGGGGGRRV",
+            "VRRGGGGGGGGGGRRV",
+            "VRRGGGGGGGGGGRRV",
+            "VRRRRRRRRRRRRIIV",
+            "VRRRRRRRRRRRRIIV",
+            "VVVVVVVVVVVVVVVV",
             "VVVVVVVVVVVVVVVV"
         ]
 
@@ -124,11 +124,11 @@ def create_circuit(circuit_id):
             "VRRGRRDRRRGGGIRV",
             "VIIGRRDRRRGGGRIV",
             "VIIGRIVVRRVGVRRV",
-            "VRRRRRGGRRRRRIIV",
-            "VRRRRRGGRRRRRIRV",
+            "VRRRRRVVRRRRRIIV",
+            "VRRRRRVVRRRRRIRV",
             "VVVVVVVVVVVVVVVV",
             "VVVVVVVVVVVVVVVV"
-        ]
+]
 
     else:
         raise ValueError("Circuit inconnu")
@@ -136,19 +136,25 @@ def create_circuit(circuit_id):
     # Création de la grille
     circuit = Circuit.from_layout(layout)
 
-    # BLOCS DU CIRCUIT 1
     if circuit_id == 1:
 
-        # Boosts et checkpoint 1
-        for col in range(2, 4):
-            circuit.set_block(col, 4, BoostBlock())
-            circuit.set_block(col, 8, CheckpointBlock(1))
+        # BLOCS DU CIRCUIT 1
+        for col in range(1, 3):
+            circuit.set_block(col, 6, CheckpointBlock(1))
 
         # Checkpoint 2
-        for col in range(11, 13):
-            circuit.set_block(col, 7, CheckpointBlock(2))
+        for row in range(8, 10):
+            circuit.set_block(7, row, CheckpointBlock(2))
 
-    # BLOCS DU CIRCUIT 2
+        # Boosts en haut
+        for row in range(2, 4):
+            circuit.set_block(11, row, BoostBlock())
+
+        # Boosts en bas
+        for row in range(8, 10):
+            circuit.set_block(4, row, BoostBlock())
+
+          # BLOCS DU CIRCUIT 2
     elif circuit_id == 2:
 
         # Checkpoint 1 : anciennes positions des x à gauche
@@ -160,8 +166,8 @@ def create_circuit(circuit_id):
             circuit.set_block(11, row, CheckpointBlock(2))
 
         # Boosts
-        for row in range(5, 7):
-            circuit.set_block(5, row, BoostBlock())
+        for row in range(2, 4):
+          circuit.set_block(11, row, BoostBlock())
 
     # BLOCS COMMUNS AUX DEUX CIRCUITS
 

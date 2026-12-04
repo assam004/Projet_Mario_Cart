@@ -40,16 +40,31 @@ class Car:
         # Création de l'image de la voiture
         self.sprite = self.build_sprite()
 
-    def accelerate(self) -> None:
-        """Augmente la vitesse de la voiture."""
 
-        self.speed += CAR_ACCELERATION
+    def get_traction(self, terrain):
+        """Renvoie la traction selon le terrain."""
+
+        if terrain is not None:
+            if terrain.name in TERRAIN_PHYSICS:
+                return TERRAIN_PHYSICS[terrain.name]["traction"]
+
+        return 1.0
+
+    
+    def accelerate(self, terrain=None) -> None:
+        """Accélère selon la traction du terrain."""
+
+        traction = self.get_traction(terrain)
+
+        self.speed += CAR_ACCELERATION * traction
         self.speed = min(self.speed, CAR_MAX_SPEED)
 
-    def brake(self) -> None:
-        """Freine la voiture ou la fait reculer."""
+    def brake(self, terrain=None) -> None:
+        """Freine selon la traction du terrain."""
 
-        self.speed -= CAR_ACCELERATION
+        traction = self.get_traction(terrain)
+
+        self.speed -= CAR_ACCELERATION * traction
         self.speed = max(self.speed, -CAR_MAX_REVERSE_SPEED)
 
     def turn_left(self) -> None:
@@ -63,69 +78,71 @@ class Car:
         self.angle += CAR_TURN_SPEED
 
     def update_position(self, terrain=None) -> None:
-         """Met à jour la voiture selon le terrain."""
+        """Met à jour la voiture selon le terrain."""
 
-         # Valeurs par défaut
-         friction = CAR_AIR_FRICTION
-         grip = CAR_GRIP
+        # Adhérence par défaut
+        grip = CAR_GRIP
 
-        # Récupère les coefficients du terrain
-         if terrain is not None:
+        # Récupère l'adhérence du terrain
+        if terrain is not None:
             if terrain.name in TERRAIN_PHYSICS:
-                params = TERRAIN_PHYSICS[terrain.name]
-                friction = params["friction"]
-                grip = params["grip"]
+                grip = TERRAIN_PHYSICS[terrain.name]["grip"]
 
-          # Applique les frottements
-         self.speed *= friction
+        # Frottement de l'air
+        self.speed *= CAR_AIR_FRICTION
 
-          # Arrête la voiture si sa vitesse est très faible
-         if abs(self.speed) < 0.01:
+        if abs(self.speed) < 0.01:
             self.speed = 0
 
-         # Convertit l'angle en radians
-         angle_rad = math.radians(self.angle)
+        # Direction de la voiture
+        angle_rad = math.radians(self.angle)
 
-         # Calcule les vitesses souhaitées
-         target_vx = -math.sin(angle_rad) * self.speed
-         target_vy = math.cos(angle_rad) * self.speed
+        target_vx = -math.sin(angle_rad) * self.speed
+        target_vy = math.cos(angle_rad) * self.speed
 
-         # Applique l'adhérence du terrain
-         self.vx += (target_vx - self.vx) * grip
-         self.vy += (target_vy - self.vy) * grip
+        # Adhérence du terrain
+        self.vx += (target_vx - self.vx) * grip
+        self.vy += (target_vy - self.vy) * grip
 
-         # Déplace la voiture
-         self.x += self.vx
-         self.y += self.vy
-
+        # Déplacement
+        self.x += self.vx
+        self.y += self.vy
 
     def build_sprite(self) -> pygame.Surface:
-        """Crée l'image de la voiture avec un avant et un arrière visibles."""
+        """Crée l'image de la voiture."""
 
-        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
+        surf = pygame.Surface((CAR_WIDTH + 12, CAR_HEIGHT), pygame.SRCALPHA)
+        decalage = 6
 
-        # Carrosserie rouge
-        # Carrosserie de la voiture
+        # Roues arrière
+        pygame.draw.rect(surf, (20, 20, 20), (0, 8, 8, 12))
+        pygame.draw.rect(surf, (20, 20, 20), (CAR_WIDTH + 4, 8, 8, 12))
+
+        # Roues avant
+        pygame.draw.rect(surf, (20, 20, 20), (0, CAR_HEIGHT - 20, 8, 12))
+        pygame.draw.rect(surf, (20, 20, 20), (CAR_WIDTH + 4, CAR_HEIGHT - 20, 8, 12))
+
+        # Carrosserie
         pygame.draw.rect(
             surf, self.color,
-            (0, 0, CAR_WIDTH, CAR_HEIGHT),
+            (decalage, 0, CAR_WIDTH, CAR_HEIGHT),
             border_radius=5
         )
 
-        # Pare-brise bleu à l'avant de la voiture
+        # Pare-brise
         pygame.draw.rect(
             surf, (100, 200, 255),
-            (5, CAR_HEIGHT - 17, CAR_WIDTH - 10, 10),
+            (decalage + 5, CAR_HEIGHT - 17, CAR_WIDTH - 10, 10),
             border_radius=2
         )
 
-        # Phares avant jaunes
-        pygame.draw.rect(surf, (255, 255, 0), (3, CAR_HEIGHT - 5, 6, 4))
-        pygame.draw.rect(surf, (255, 255, 0), (CAR_WIDTH - 9, CAR_HEIGHT - 5, 6, 4))
+        # Phares avant
+        pygame.draw.rect(surf, (255, 255, 0), (decalage + 3, CAR_HEIGHT - 5, 6, 4))
+        pygame.draw.rect(surf, (255, 255, 0), (decalage + CAR_WIDTH - 9, CAR_HEIGHT - 5, 6, 4))
 
-        # Feux arrière noirs
-        pygame.draw.rect(surf, (50, 50, 50), (3, 2, 6, 4))
-        pygame.draw.rect(surf, (50, 50, 50), (CAR_WIDTH - 9, 2, 6, 4))
+        # Feux arrière
+        pygame.draw.rect(surf, (50, 50, 50), (decalage + 3, 2, 6, 4))
+        pygame.draw.rect(surf, (50, 50, 50), (decalage + CAR_WIDTH - 9, 2, 6, 4))
 
         return surf
 

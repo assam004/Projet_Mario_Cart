@@ -108,19 +108,20 @@ class GameController:
 
         # Joueur 1 et 2
         for i, car in enumerate(self.model.cars):
-            self.apply_input(car, inputs[i])
+          terrain = self.model.circuit.get_terrain_at_pixel(car.x, car.y)
+          self.apply_input(car, inputs[i], terrain)
 
         # Met à jour la physique des deux voitures
         self.model.update()
 
-    def apply_input(self, car, player_input) -> None:
+    def apply_input(self, car, player_input, terrain) -> None:
         """Applique les commandes du joueur à sa voiture."""
 
         if player_input['accelerate']:
-            car.accelerate()
+            car.accelerate(terrain)
 
         if player_input['brake']:
-            car.brake()
+            car.brake(terrain)
 
         if player_input['left']:
             car.turn_left()
